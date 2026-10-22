@@ -5,7 +5,8 @@ football, and cycling.
 
 ## Current progress
 
-The initial FastAPI backend runs locally and returns a test message.
+The homepage lists boxing, football, and cycling, with basic CSS styling.
+The backend check is available at /api/health.
 Athlete and coach features are planned.
 
 ## Setup instructions — Windows PowerShell
