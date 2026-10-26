@@ -5,10 +5,11 @@ football, and cycling.
 
 ## Current progress
 
-The homepage loads sports from /api/sports.
-Selecting a sport updates the page using JavaScript.
-The backend check is available at /api/health.
-Athlete and coach features are planned.
+- The homepage loads sports from /api/sports.
+- Athletes can preview their sport, experience level, and available training days.
+- FastAPI validates profile details through /api/profile/preview.
+- The backend check is available at /api/health.
+- Profile storage, accounts, training plans, and coach features are planned.
 
 ## Setup instructions — Windows PowerShell
 

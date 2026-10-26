@@ -9,17 +9,51 @@
 </head>
 <body>
     <main>
-        <h1>ATHLIX</h1>
-        <p>Training plans and progress tracking for athletes and coaches.</p>
+    <h1>ATHLIX</h1>
+    <p>Training plans and progress tracking for athletes and coaches.</p>
 
-        <h2>Choose your sport</h2>
+    <h2>Athlete profile</h2>
 
-<label for="sport">Sport</label>
-<select id="sport" disabled>
-    <option value="">Select a sport</option>
-</select>
+    <form id="profile-form">
+        <p>
+            <label for="sport">Sport</label>
+            <select id="sport" name="sport" required disabled>
+                <option value="">Select a sport</option>
+            </select>
+        </p>
 
-<p id="sport-message" role="status">Choose a sport to begin.</p>
+        <p id="sport-message" role="status">Choose a sport to begin.</p>
+
+        <p>
+            <label for="level">Experience level</label>
+            <select id="level" name="level" required>
+                <option value="">Select your level</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+            </select>
+        </p>
+
+        <p>
+            <label for="training-days">Available training days per week</label>
+            <input
+                id="training-days"
+                name="training_days"
+                type="number"
+                min="1"
+                max="7"
+                step="1"
+                value="3"
+                required
+            >
+        </p>
+
+        <button id="preview-button" type="submit" disabled>
+            Preview profile
+        </button>
+    </form>
+
+    <p id="profile-message" role="status"></p>
     </main>
 </body>
 </html>
