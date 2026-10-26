@@ -5,18 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ATHLIX</title>
     <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
 </head>
 <body>
     <main>
         <h1>ATHLIX</h1>
         <p>Training plans and progress tracking for athletes and coaches.</p>
 
-        <h2>Our sports</h2>
-        <ul>
-            <li>Boxing</li>
-            <li>Football</li>
-            <li>Cycling</li>
-        </ul>
+        <h2>Choose your sport</h2>
+
+<label for="sport">Sport</label>
+<select id="sport" disabled>
+    <option value="">Select a sport</option>
+</select>
+
+<p id="sport-message" role="status">Choose a sport to begin.</p>
     </main>
 </body>
 </html>

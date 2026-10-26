@@ -20,3 +20,7 @@ def home():
 @app.get("/api/health")
 def health():
     return {"message": "ATHLIX backend is running"}
+
+@app.get("/api/sports")
+def get_sports():
+    return {"sports": ["Boxing", "Football", "Cycling"]}

@@ -5,7 +5,8 @@ football, and cycling.
 
 ## Current progress
 
-The homepage lists boxing, football, and cycling, with basic CSS styling.
+The homepage loads sports from /api/sports.
+Selecting a sport updates the page using JavaScript.
 The backend check is available at /api/health.
 Athlete and coach features are planned.
 
