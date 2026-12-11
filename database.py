@@ -1,0 +1,93 @@
+
+import mysql.connector
+
+
+def get_db_connection():
+    return mysql.connector.connect(
+        host="localhost",
+        port=3306,
+        user="root",
+        password="",
+        database="athlix"
+    )
+
+
+def initialize_database():
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS athlete_profiles (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                sport VARCHAR(50) NOT NULL,
+                level VARCHAR(50) NOT NULL,
+                training_days INT NOT NULL,
+                CHECK (training_days BETWEEN 1 AND 7)
+            )
+        """)
+
+        connection.commit()
+        cursor.close()
+        print("ATHLIX MySQL database is ready.")
+
+    finally:
+        connection.close()
+
+
+def save_profile(sport: str, level: str, training_days: int):
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            INSERT INTO athlete_profiles
+                (sport, level, training_days)
+            VALUES (%s, %s, %s)
+            """,
+            (sport, level, training_days)
+        )
+
+        connection.commit()
+        profile_id = cursor.lastrowid
+
+        cursor.close()
+        return profile_id
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def get_profile(profile_id: int):
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT id, sport, level, training_days
+            FROM athlete_profiles
+            WHERE id = %s
+            """,
+            (profile_id,)
+        )
+
+        profile = cursor.fetchone()
+        cursor.close()
+
+        return profile
+
+    finally:
+        connection.close()
+
+
+if __name__ == "__main__":
+    initialize_database()

@@ -1,10 +1,11 @@
 from pathlib import Path
 
 from fastapi.staticfiles import StaticFiles
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from typing import Literal
 from pydantic import BaseModel, Field
+from database import get_profile, save_profile
 
 app = FastAPI(title="ATHLIX")
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -35,4 +36,31 @@ class AthleteProfile(BaseModel):
 
 @app.post("/api/profile/preview", response_model=AthleteProfile)
 def preview_profile(profile: AthleteProfile):
+    return profile
+
+class SavedAthleteProfile(AthleteProfile):
+    id: int
+
+
+@app.post("/api/profiles", response_model=SavedAthleteProfile, status_code=201)
+def create_profile(profile: AthleteProfile):
+    profile_id = save_profile(
+        profile.sport,
+        profile.level,
+        profile.training_days,
+    )
+
+    return {
+        "id": profile_id,
+        "sport": profile.sport,
+        "level": profile.level,
+        "training_days": profile.training_days,
+    }
+@app.get("/api/profiles/{profile_id}", response_model=SavedAthleteProfile)
+def read_profile(profile_id: int):
+    profile = get_profile(profile_id)
+
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
     return profile

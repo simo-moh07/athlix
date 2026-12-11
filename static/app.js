@@ -1,24 +1,28 @@
+
 const sportSelect = document.getElementById("sport");
 const sportMessage = document.getElementById("sport-message");
 const profileForm = document.getElementById("profile-form");
 const levelSelect = document.getElementById("level");
 const trainingDaysInput = document.getElementById("training-days");
-const previewButton = document.getElementById("preview-button");
+const saveButton = document.getElementById("save-button");
 const profileMessage = document.getElementById("profile-message");
 
+// Update the selected sport message
 function updateSportMessage() {
     if (sportSelect.value === "") {
         sportMessage.textContent = "Choose a sport to begin.";
     } else {
-        sportMessage.textContent = "Selected sport: " + sportSelect.value + ".";
+        sportMessage.textContent =
+            "Selected sport: " + sportSelect.value + ".";
     }
 }
 
 sportSelect.addEventListener("change", updateSportMessage);
-updateSportMessage();
 
+// Load available sports from FastAPI
 async function loadSports() {
     sportSelect.disabled = true;
+    saveButton.disabled = true;
     sportMessage.textContent = "Loading sports...";
 
     try {
@@ -38,17 +42,18 @@ async function loadSports() {
         }
 
         sportSelect.disabled = false;
-        previewButton.disabled = false;
+        saveButton.disabled = false;
         updateSportMessage();
+
     } catch (error) {
         console.error(error);
-        sportMessage.textContent = "Could not load sports. Please refresh.";
+        sportMessage.textContent =
+            "Could not load sports. Please refresh.";
     }
 }
 
-loadSports();
-
-async function previewProfile(event) {
+// Save athlete profile to MySQL through FastAPI
+async function saveProfile(event) {
     event.preventDefault();
 
     const profile = {
@@ -57,11 +62,11 @@ async function previewProfile(event) {
         training_days: Number(trainingDaysInput.value)
     };
 
-    previewButton.disabled = true;
-    profileMessage.textContent = "Checking your profile...";
+    saveButton.disabled = true;
+    profileMessage.textContent = "Saving your profile...";
 
     try {
-        const response = await fetch("/api/profile/preview", {
+        const response = await fetch("/api/profiles", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -76,22 +81,26 @@ async function previewProfile(event) {
         }
 
         if (!response.ok) {
-            throw new Error("Profile request failed");
+            throw new Error("Profile save failed");
         }
 
         const data = await response.json();
 
         profileMessage.textContent =
-            "Profile preview: " + data.sport +
-            ", " + data.level +
-            ". Available training days per week: " + data.training_days + ".";
+            "Profile saved successfully! Your profile ID is " +
+            data.id + ".";
+
     } catch (error) {
         console.error(error);
         profileMessage.textContent =
-            "Could not preview your profile. Please try again.";
+            "Could not save your profile. Please try again.";
+
     } finally {
-        previewButton.disabled = false;
+        saveButton.disabled = false;
     }
 }
 
-profileForm.addEventListener("submit", previewProfile);
+profileForm.addEventListener("submit", saveProfile);
+
+// Start loading sports
+loadSports();

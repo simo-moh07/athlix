@@ -19,3 +19,60 @@ h1 {
 li {
     margin-bottom: 12px;
 }
+
+form {
+    max-width: 480px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+select,
+input,
+button {
+    font: inherit;
+}
+
+select,
+input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #4ade80;
+    color: #0f172a;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: #86efac;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+    outline: 3px solid #4ade80;
+    outline-offset: 3px;
+}
+
+#profile-message {
+    line-height: 1.6;
+}
