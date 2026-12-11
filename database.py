@@ -1,4 +1,3 @@
-
 import mysql.connector
 
 
@@ -108,6 +107,71 @@ def get_all_profiles():
 
     finally:
         connection.close()
+
+
+def update_profile(
+    profile_id: int,
+    sport: str,
+    level: str,
+    training_days: int
+):
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            UPDATE athlete_profiles
+            SET sport = %s,
+                level = %s,
+                training_days = %s
+            WHERE id = %s
+            """,
+            (sport, level, training_days, profile_id)
+        )
+
+        connection.commit()
+        updated = cursor.rowcount > 0
+
+        cursor.close()
+        return updated
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
+
+def delete_profile(profile_id: int):
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """
+            DELETE FROM athlete_profiles
+            WHERE id = %s
+            """,
+            (profile_id,)
+        )
+
+        connection.commit()
+        deleted = cursor.rowcount > 0
+
+        cursor.close()
+        return deleted
+
+    except Exception:
+        connection.rollback()
+        raise
+
+    finally:
+        connection.close()
+
 
 if __name__ == "__main__":
     initialize_database()

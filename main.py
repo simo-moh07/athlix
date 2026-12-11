@@ -1,11 +1,16 @@
 from pathlib import Path
-
 from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from typing import Literal
 from pydantic import BaseModel, Field
-from database import get_profile, save_profile, get_all_profiles
+from database import (
+    get_profile,
+    save_profile,
+    get_all_profiles,
+    update_profile,
+    delete_profile
+)
 
 app = FastAPI(title="ATHLIX")
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -19,6 +24,9 @@ app.mount(
 def home():
     return FileResponse(PROJECT_DIR / "index.html")
 
+@app.get("/profile", response_class=FileResponse)
+def athlete_profile_page():
+    return FileResponse(PROJECT_DIR / "profile.html")
 
 @app.get("/api/health")
 def health():
@@ -68,3 +76,24 @@ def read_profile(profile_id: int):
 def read_all_profiles():
     profiles = get_all_profiles()
     return profiles
+@app.put("/api/profiles/{profile_id}", response_model=SavedAthleteProfile)
+def edit_profile(profile_id: int, profile: AthleteProfile):
+    updated = update_profile(
+        profile_id,
+        profile.sport,
+        profile.level,
+        profile.training_days
+    )
+
+    if not updated:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    return get_profile(profile_id)
+@app.delete("/api/profiles/{profile_id}")
+def remove_profile(profile_id: int):
+    deleted = delete_profile(profile_id)
+
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    return {"message": "Profile deleted successfully"}

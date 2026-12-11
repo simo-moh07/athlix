@@ -78,27 +78,34 @@ async function loadProfiles() {
             return;
         }
 
-        for (const profile of profiles) {
-            const card = document.createElement("article");
-            card.className = "profile-card";
+        
+for (const profile of profiles) {
+    const link = document.createElement("a");
+    link.className = "profile-card-link";
+    link.href = "/profile?id=" + profile.id;
 
-            const title = document.createElement("h3");
-            title.textContent = profile.sport;
+    const card = document.createElement("article");
+    card.className = "profile-card";
 
-            const level = document.createElement("p");
-            level.textContent = "Experience: " + profile.level;
+    const title = document.createElement("h3");
+    title.textContent = profile.sport;
 
-            const days = document.createElement("p");
-            days.textContent =
-                "Training days per week: " + profile.training_days;
+    const level = document.createElement("p");
+    level.textContent = "Experience: " + profile.level;
 
-            const id = document.createElement("p");
-            id.className = "profile-id";
-            id.textContent = "Profile ID: " + profile.id;
+    const days = document.createElement("p");
+    days.textContent =
+        "Training days per week: " + profile.training_days;
 
-            card.append(title, level, days, id);
-            profilesContainer.appendChild(card);
-        }
+    const id = document.createElement("p");
+    id.className = "profile-id";
+    id.textContent = "Profile ID: " + profile.id;
+
+    card.append(title, level, days, id);
+    link.appendChild(card);
+    profilesContainer.appendChild(link);
+}
+
 
     } catch (error) {
         console.error(error);
