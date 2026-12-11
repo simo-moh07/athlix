@@ -152,3 +152,59 @@ hr {
     outline-offset: 4px;
     border-radius: 12px;
 }
+
+/* Profile action buttons */
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.delete-button {
+    background: #dc2626;
+    color: white;
+}
+
+.delete-button:hover:not(:disabled) {
+    background: #ef4444;
+}
+
+.cancel-button {
+    background: #475569;
+    color: white;
+}
+
+.cancel-button:hover:not(:disabled) {
+    background: #64748b;
+}
+
+/* Edit profile form */
+.edit-form {
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.edit-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.edit-form select,
+.edit-form input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+.edit-form button {
+    margin-top: 4px;
+}
