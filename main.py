@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from typing import Literal
 from pydantic import BaseModel, Field
-from database import get_profile, save_profile
+from database import get_profile, save_profile, get_all_profiles
 
 app = FastAPI(title="ATHLIX")
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -64,3 +64,7 @@ def read_profile(profile_id: int):
         raise HTTPException(status_code=404, detail="Profile not found")
 
     return profile
+@app.get("/api/profiles", response_model=list[SavedAthleteProfile])
+def read_all_profiles():
+    profiles = get_all_profiles()
+    return profiles

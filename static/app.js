@@ -6,6 +6,7 @@ const levelSelect = document.getElementById("level");
 const trainingDaysInput = document.getElementById("training-days");
 const saveButton = document.getElementById("save-button");
 const profileMessage = document.getElementById("profile-message");
+const profilesContainer = document.getElementById("profiles-container");
 
 // Update the selected sport message
 function updateSportMessage() {
@@ -52,6 +53,60 @@ async function loadSports() {
     }
 }
 
+// Load saved athlete profiles from FastAPI
+async function loadProfiles() {
+    profilesContainer.textContent = "Loading athlete profiles...";
+
+    try {
+        const response = await fetch("/api/profiles");
+
+        if (!response.ok) {
+            throw new Error("Could not load profiles");
+        }
+
+        const profiles = await response.json();
+
+        profilesContainer.innerHTML = "";
+
+        if (profiles.length === 0) {
+            const message = document.createElement("p");
+            message.className = "empty-message";
+            message.textContent =
+                "No athlete profiles yet. Create your first profile above.";
+
+            profilesContainer.appendChild(message);
+            return;
+        }
+
+        for (const profile of profiles) {
+            const card = document.createElement("article");
+            card.className = "profile-card";
+
+            const title = document.createElement("h3");
+            title.textContent = profile.sport;
+
+            const level = document.createElement("p");
+            level.textContent = "Experience: " + profile.level;
+
+            const days = document.createElement("p");
+            days.textContent =
+                "Training days per week: " + profile.training_days;
+
+            const id = document.createElement("p");
+            id.className = "profile-id";
+            id.textContent = "Profile ID: " + profile.id;
+
+            card.append(title, level, days, id);
+            profilesContainer.appendChild(card);
+        }
+
+    } catch (error) {
+        console.error(error);
+        profilesContainer.textContent =
+            "Could not load athlete profiles. Please refresh.";
+    }
+}
+
 // Save athlete profile to MySQL through FastAPI
 async function saveProfile(event) {
     event.preventDefault();
@@ -90,6 +145,9 @@ async function saveProfile(event) {
             "Profile saved successfully! Your profile ID is " +
             data.id + ".";
 
+        // Refresh dashboard after saving
+        await loadProfiles();
+
     } catch (error) {
         console.error(error);
         profileMessage.textContent =
@@ -102,5 +160,7 @@ async function saveProfile(event) {
 
 profileForm.addEventListener("submit", saveProfile);
 
-// Start loading sports
+// Start loading data
 loadSports();
+loadProfiles();
+

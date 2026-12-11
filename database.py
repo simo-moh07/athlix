@@ -89,5 +89,25 @@ def get_profile(profile_id: int):
         connection.close()
 
 
+def get_all_profiles():
+    connection = get_db_connection()
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("""
+            SELECT id, sport, level, training_days
+            FROM athlete_profiles
+            ORDER BY id DESC
+        """)
+
+        profiles = cursor.fetchall()
+        cursor.close()
+
+        return profiles
+
+    finally:
+        connection.close()
+
 if __name__ == "__main__":
     initialize_database()
