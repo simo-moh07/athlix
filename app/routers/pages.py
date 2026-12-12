@@ -1,0 +1,19 @@
+from pathlib import Path
+
+from fastapi import APIRouter
+from fastapi.responses import FileResponse
+
+
+router = APIRouter()
+
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+
+
+@router.get("/", response_class=FileResponse)
+def home():
+    return FileResponse(PROJECT_DIR / "index.html")
+
+
+@router.get("/profile", response_class=FileResponse)
+def athlete_profile_page():
+    return FileResponse(PROJECT_DIR / "profile.html")
