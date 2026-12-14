@@ -1,3 +1,7 @@
+// Require login before accessing an athlete profile
+if (!localStorage.getItem("access_token")) {
+    window.location.href = "/login";
+}
 
 const athleteDetails = document.getElementById("athlete-details");
 
@@ -12,7 +16,7 @@ async function loadAthleteProfile() {
     }
 
     try {
-        const response = await fetch("/api/profiles/" + profileId);
+        const response = await authFetch("/api/profiles/" + profileId);
 
         if (response.status === 404) {
             athleteDetails.textContent = "Athlete profile not found.";
@@ -181,7 +185,7 @@ function showEditForm(profile) {
         saveButton.textContent = "Saving...";
 
         try {
-            const response = await fetch("/api/profiles/" + profileId, {
+            const response = await authFetch("/api/profiles/" + profileId, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json"
@@ -224,8 +228,8 @@ async function deleteAthleteProfile() {
     }
 
     try {
-        const response = await fetch("/api/profiles/" + profileId, {
-            method: "DELETE"
+       const response = await authFetch("/api/profiles/" + profileId, {
+        method: "DELETE"
         });
 
         if (!response.ok) {

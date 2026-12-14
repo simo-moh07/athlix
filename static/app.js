@@ -1,4 +1,7 @@
-
+// Require login before accessing the dashboard
+if (!localStorage.getItem("access_token")) {
+    window.location.href = "/login";
+}
 const sportSelect = document.getElementById("sport");
 const sportMessage = document.getElementById("sport-message");
 const profileForm = document.getElementById("profile-form");
@@ -7,6 +10,36 @@ const trainingDaysInput = document.getElementById("training-days");
 const saveButton = document.getElementById("save-button");
 const profileMessage = document.getElementById("profile-message");
 const profilesContainer = document.getElementById("profiles-container");
+// Add logout button to the dashboard
+const logoutButton = document.createElement("button");
+logoutButton.textContent = "Logout";
+logoutButton.id = "logout-button";
+
+logoutButton.addEventListener("click", function () {
+    localStorage.removeItem("access_token");
+    window.location.href = "/login";
+});
+
+document.body.prepend(logoutButton);
+
+
+// Send authenticated requests to the API
+async function dashboardFetch(url, options = {}) {
+    const token = localStorage.getItem("access_token");
+
+    const headers = {
+        ...options.headers
+    };
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    return fetch(url, {
+        ...options,
+        headers
+    });
+}
 
 // Update the selected sport message
 function updateSportMessage() {
@@ -58,7 +91,7 @@ async function loadProfiles() {
     profilesContainer.textContent = "Loading athlete profiles...";
 
     try {
-        const response = await fetch("/api/profiles");
+        const response = await dashboardFetch("/api/profiles");
 
         if (!response.ok) {
             throw new Error("Could not load profiles");
@@ -128,7 +161,7 @@ async function saveProfile(event) {
     profileMessage.textContent = "Saving your profile...";
 
     try {
-        const response = await fetch("/api/profiles", {
+        const response = await dashboardFetch("/api/profiles", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
