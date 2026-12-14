@@ -110,6 +110,7 @@ def get_all_profiles(user_id: int):
         connection.close()
 
 
+
 def update_profile(
     profile_id: int,
     user_id: int,
@@ -132,10 +133,21 @@ def update_profile(
         )
 
         connection.commit()
-        updated = cursor.rowcount > 0
+
+        # Check ownership and existence, even if no values changed.
+        cursor.execute(
+            """
+            SELECT id
+            FROM athlete_profiles
+            WHERE id = %s AND user_id = %s
+            """,
+            (profile_id, user_id)
+        )
+
+        profile_exists = cursor.fetchone() is not None
 
         cursor.close()
-        return updated
+        return profile_exists
 
     except Exception:
         connection.rollback()
