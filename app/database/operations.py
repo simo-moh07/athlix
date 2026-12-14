@@ -11,9 +11,15 @@ def initialize_database():
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS athlete_profiles (
                 id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
                 sport VARCHAR(50) NOT NULL,
                 level VARCHAR(50) NOT NULL,
                 training_days INT NOT NULL,
+                CONSTRAINT fk_athlete_profiles_user
+                    FOREIGN KEY (user_id) REFERENCES users(id)
+                    ON DELETE CASCADE,
+                CONSTRAINT uq_athlete_profiles_user
+                    UNIQUE (user_id),
                 CHECK (training_days BETWEEN 1 AND 7)
             )
         """)
@@ -26,7 +32,7 @@ def initialize_database():
         connection.close()
 
 
-def save_profile(sport: str, level: str, training_days: int):
+def save_profile(user_id: int, sport: str, level: str, training_days: int):
     connection = get_db_connection()
 
     try:
@@ -35,10 +41,10 @@ def save_profile(sport: str, level: str, training_days: int):
         cursor.execute(
             """
             INSERT INTO athlete_profiles
-                (sport, level, training_days)
-            VALUES (%s, %s, %s)
+                (user_id, sport, level, training_days)
+            VALUES (%s, %s, %s, %s)
             """,
-            (sport, level, training_days)
+            (user_id, sport, level, training_days)
         )
 
         connection.commit()
@@ -55,7 +61,7 @@ def save_profile(sport: str, level: str, training_days: int):
         connection.close()
 
 
-def get_profile(profile_id: int):
+def get_profile(profile_id: int, user_id: int):
     connection = get_db_connection()
 
     try:
@@ -65,9 +71,9 @@ def get_profile(profile_id: int):
             """
             SELECT id, sport, level, training_days
             FROM athlete_profiles
-            WHERE id = %s
+            WHERE id = %s AND user_id = %s
             """,
-            (profile_id,)
+            (profile_id, user_id)
         )
 
         profile = cursor.fetchone()
@@ -79,17 +85,21 @@ def get_profile(profile_id: int):
         connection.close()
 
 
-def get_all_profiles():
+def get_all_profiles(user_id: int):
     connection = get_db_connection()
 
     try:
         cursor = connection.cursor(dictionary=True)
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT id, sport, level, training_days
             FROM athlete_profiles
+            WHERE user_id = %s
             ORDER BY id DESC
-        """)
+            """,
+            (user_id,)
+        )
 
         profiles = cursor.fetchall()
         cursor.close()
@@ -100,8 +110,10 @@ def get_all_profiles():
         connection.close()
 
 
+
 def update_profile(
     profile_id: int,
+    user_id: int,
     sport: str,
     level: str,
     training_days: int
@@ -114,26 +126,28 @@ def update_profile(
         cursor.execute(
             """
             UPDATE athlete_profiles
-            SET sport = %s,
-                level = %s,
-                training_days = %s
-            WHERE id = %s
+            SET sport = %s, level = %s, training_days = %s
+            WHERE id = %s AND user_id = %s
             """,
-            (sport, level, training_days, profile_id)
+            (sport, level, training_days, profile_id, user_id)
         )
 
         connection.commit()
 
-        # Check whether the profile exists, even if its values didn't change.
+        # Check ownership and existence, even if no values changed.
         cursor.execute(
-            "SELECT id FROM athlete_profiles WHERE id = %s",
-            (profile_id,)
+            """
+            SELECT id
+            FROM athlete_profiles
+            WHERE id = %s AND user_id = %s
+            """,
+            (profile_id, user_id)
         )
 
-        exists = cursor.fetchone() is not None
+        profile_exists = cursor.fetchone() is not None
 
         cursor.close()
-        return exists
+        return profile_exists
 
     except Exception:
         connection.rollback()
@@ -143,7 +157,7 @@ def update_profile(
         connection.close()
 
 
-def delete_profile(profile_id: int):
+def delete_profile(profile_id: int, user_id: int):
     connection = get_db_connection()
 
     try:
@@ -152,9 +166,9 @@ def delete_profile(profile_id: int):
         cursor.execute(
             """
             DELETE FROM athlete_profiles
-            WHERE id = %s
+            WHERE id = %s AND user_id = %s
             """,
-            (profile_id,)
+            (profile_id, user_id)
         )
 
         connection.commit()
