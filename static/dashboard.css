@@ -1,0 +1,386 @@
+
+/* =================================
+   ATHLIX DASHBOARD
+================================= */
+
+body.dashboard-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #0b1220;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+
+/* Main layout */
+
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =================================
+   SIDEBAR
+================================= */
+
+.dashboard-sidebar {
+    width: 245px;
+    min-width: 245px;
+    padding: 30px 22px;
+    background: #111c32;
+    border-right: 1px solid #26354d;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand h1 {
+    margin: 0;
+    color: #4ade80;
+    font-size: 30px;
+    letter-spacing: 3px;
+}
+
+.sidebar-brand p {
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 55px;
+}
+
+.sidebar-navigation a {
+    padding: 14px 16px;
+    color: #94a3b8;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.sidebar-navigation a:hover,
+.sidebar-navigation a.active {
+    background: #1e3440;
+    color: #4ade80;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-bottom button {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #4ade80;
+    border-radius: 8px;
+    background: transparent;
+    color: #4ade80;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.sidebar-bottom button:hover {
+    background: #4ade80;
+    color: #0b1220;
+}
+
+/* =================================
+   MAIN CONTENT
+================================= */
+
+.dashboard-main {
+    flex: 1;
+    width: 0;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 35px 45px;
+}
+
+.dashboard-topbar {
+    margin-bottom: 30px;
+}
+
+.dashboard-topbar h2 {
+    margin: 5px 0;
+    font-size: 28px;
+}
+
+.dashboard-label {
+    margin: 0 0 8px;
+    color: #4ade80;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+/* =================================
+   WELCOME CARD
+================================= */
+
+.welcome-card {
+    padding: 35px;
+    margin-bottom: 25px;
+    background: linear-gradient(120deg, #173b38, #17243a);
+    border: 1px solid #28534b;
+    border-radius: 14px;
+}
+
+.welcome-card h2 {
+    margin: 10px 0;
+    font-size: 30px;
+    color: #4ade80;
+}
+
+.welcome-card p:last-child {
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+/* =================================
+   DASHBOARD CARDS
+================================= */
+
+.dashboard-card {
+    padding: 28px;
+    background: #17243a;
+    border: 1px solid #293951;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.dashboard-card h2 {
+    margin: 5px 0 20px;
+    color: #f1f5f9;
+    font-size: 21px;
+}
+
+.dashboard-card p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+/* Athlete information */
+
+#athlete-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+
+#athlete-details p {
+    margin: 0;
+    padding: 18px;
+    background: #202f46;
+    border: 1px solid #34445e;
+    border-radius: 10px;
+    color: #cbd5e1;
+}
+
+#athlete-details strong {
+    color: #4ade80;
+}
+
+/* Training and progress */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-top: 25px;
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+.dashboard-footer {
+    margin-top: 35px;
+    padding: 20px 0;
+    border-top: 1px solid #26354d;
+    text-align: center;
+}
+
+.dashboard-footer p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 900px) {
+    .dashboard-sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .dashboard-main {
+        padding: 30px 25px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .dashboard-sidebar {
+        width: auto;
+        min-width: 0;
+        padding: 20px;
+        border-right: none;
+        border-bottom: 1px solid #26354d;
+    }
+
+    .sidebar-navigation {
+        flex-direction: row;
+        margin-top: 20px;
+    }
+
+    .sidebar-bottom {
+        margin-top: 15px;
+    }
+
+    .dashboard-main {
+        width: auto;
+        padding: 25px 18px;
+    }
+
+    .welcome-card {
+        padding: 25px;
+    }
+
+    .welcome-card h2 {
+        font-size: 24px;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+}
+
+
+/* =================================
+   PROFILE COMPLETION
+================================= */
+
+.profile-completion {
+    margin-top: 25px;
+    padding: 22px;
+    background: #202f46;
+    border: 1px solid #34445e;
+    border-radius: 12px;
+}
+
+.completion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.completion-header h3 {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 17px;
+}
+
+#completion-percentage {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.completion-bar {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    background: #0f172a;
+    border-radius: 20px;
+}
+
+#completion-progress {
+    width: 0%;
+    height: 100%;
+    background: #4ade80;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+#completion-message {
+    margin: 12px 0 18px;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.edit-profile-button {
+    display: inline-block;
+    padding: 10px 18px;
+    background: #4ade80;
+    color: #0f172a;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.edit-profile-button:hover {
+    background: #22c55e;
+}
+
+
+/* =================================
+   EMPTY STATE - TRAINING
+================================= */
+
+.empty-state {
+    padding: 25px 15px;
+    text-align: center;
+    background: #202f46;
+    border: 1px dashed #40536e;
+    border-radius: 12px;
+}
+
+.empty-state-icon {
+    margin-bottom: 12px;
+    font-size: 38px;
+}
+
+.empty-state h3 {
+    margin: 0 0 10px;
+    color: #f1f5f9;
+    font-size: 18px;
+}
+
+.empty-state p {
+    max-width: 350px;
+    margin: 0 auto 18px;
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.feature-status {
+    display: inline-block;
+    padding: 7px 14px;
+    background: #173b38;
+    border: 1px solid #28534b;
+    border-radius: 20px;
+    color: #4ade80;
+    font-size: 12px;
+    font-weight: bold;
+}

@@ -3,9 +3,13 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from app.routers import pages, profiles
 from app.routers import auth
+from app.routers import training
+from app.database.operations import initialize_database
 
 
 app = FastAPI(title="ATHLIX")
+
+initialize_database()
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 
@@ -18,8 +22,7 @@ app.mount(
 
 # Register website routes
 app.include_router(pages.router)
-
 # Register athlete API routes
 app.include_router(profiles.router)
-
 app.include_router(auth.router)
+app.include_router(training.router)
