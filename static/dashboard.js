@@ -87,14 +87,27 @@ async function loadDashboard() {
 
         const profile = profiles[0];
 
-        // Display athlete information.
-        athleteDetails.innerHTML = `
-            <p><strong>Name:</strong> ${user.full_name}</p>
-            <p><strong>Email:</strong> ${user.email}</p>
-            <p><strong>Sport:</strong> ${profile.sport}</p>
-            <p><strong>Experience level:</strong> ${profile.level}</p>
-            <p><strong>Training days per week:</strong> ${profile.training_days}</p>
-        `;
+        // Display athlete information safely.
+        athleteDetails.replaceChildren();
+
+        const details = [
+            ["Name", user.full_name],
+            ["Email", user.email],
+            ["Sport", profile.sport],
+            ["Experience level", profile.level],
+            ["Training days per week", profile.training_days]
+        ];
+
+        details.forEach(([label, value]) => {
+            const paragraph = document.createElement("p");
+            const strong = document.createElement("strong");
+
+            strong.textContent = label + ": ";
+            paragraph.appendChild(strong);
+            paragraph.appendChild(document.createTextNode(String(value)));
+
+            athleteDetails.appendChild(paragraph);
+        });
 
         // Update profile completion.
         updateProfileCompletion(user, profile);
