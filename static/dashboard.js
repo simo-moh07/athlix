@@ -425,3 +425,148 @@ logoutButton.addEventListener("click", logout);
 loadDashboard();
 loadTrainingPrograms();
 
+// ==============================
+// WORKOUT PROGRESS TRACKING
+// ==============================
+
+// Set today's date as the default workout date.
+const workoutDateInput = document.getElementById("workout-date");
+
+if (workoutDateInput) {
+    const today = new Date();
+    const localDate = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    workoutDateInput.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
+
+    
+}
+
+
+// Load and display workout history.
+async function loadWorkoutLogs() {
+    const summary = document.getElementById("progress-summary");
+    const history = document.getElementById("workout-history-container");
+
+    try {
+        const response = await authFetch("/api/progress/");
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not load workout history.");
+        }
+
+        const data = await response.json();
+
+        summary.textContent = `Total completed workouts: ${data.total_workouts}`;
+
+        history.replaceChildren();
+
+        if (data.logs.length === 0) {
+            const message = document.createElement("p");
+            message.textContent = "You haven't logged any workouts yet.";
+            history.appendChild(message);
+            return;
+        }
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Workout History";
+        history.appendChild(heading);
+
+        data.logs.forEach(workout => {
+            const card = document.createElement("div");
+            card.className = "training-card";
+
+            const name = document.createElement("h4");
+            name.textContent = workout.workout_name;
+
+            const date = document.createElement("p");
+            date.textContent = `Date: ${String(workout.workout_date).split("T")[0]}`;
+
+            const duration = document.createElement("p");
+            duration.textContent = `Duration: ${workout.duration_minutes} minutes`;
+
+            card.append(name, date, duration);
+
+            if (workout.notes) {
+                const notes = document.createElement("p");
+                notes.textContent = `Notes: ${workout.notes}`;
+                card.appendChild(notes);
+            }
+
+            history.appendChild(card);
+        });
+
+    } catch (error) {
+        summary.textContent = "Unable to load workout progress.";
+        console.error(error);
+    }
+}
+
+
+// Save a completed workout.
+const workoutForm = document.getElementById("workout-log-form");
+
+if (workoutForm) {
+    workoutForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const message = document.getElementById("workout-form-message");
+        const saveButton = document.getElementById("save-workout-button");
+
+        saveButton.disabled = true;
+        message.textContent = "Saving workout...";
+
+        const workout = {
+            workout_name: document.getElementById("workout-name").value.trim(),
+            workout_date: document.getElementById("workout-date").value,
+            duration_minutes: Number(
+                document.getElementById("workout-duration").value
+            ),
+            notes: document.getElementById("workout-notes").value.trim() || null
+        };
+
+        try {
+            const response = await authFetch("/api/progress/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(workout)
+            });
+
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Could not save workout.");
+            }
+
+            message.textContent = "Workout saved successfully!";
+            workoutForm.reset();
+
+            // Restore today's date after resetting the form.
+            workoutDateInput.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split("T")[0];
+
+            await loadWorkoutLogs();
+
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+}
+
+
+// Load workout history when the dashboard opens.
+loadWorkoutLogs();

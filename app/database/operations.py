@@ -92,6 +92,22 @@ def initialize_database():
             )
         """)
 
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS workout_logs (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                workout_name VARCHAR(150) NOT NULL,
+                workout_date DATE NOT NULL,
+                duration_minutes INT NOT NULL,
+                notes TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT fk_workout_logs_user
+                    FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+                    ON DELETE CASCADE
+            )
+        """)
+                
         connection.commit()
         cursor.close()
         print("ATHLIX MySQL database is ready.")

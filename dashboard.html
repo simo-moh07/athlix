@@ -190,17 +190,50 @@
                     <p class="dashboard-label">YOUR PERFORMANCE</p>
                     <h2>Progress Overview</h2>
 
-                    <div class="empty-state">
-                        <div class="empty-state-icon">📊</div>
+                    <div id="progress-summary">
+                        <p>Loading workout statistics...</p>
+                    </div>
 
-                        <h3>Your Progress Starts Here</h3>
+                    <div id="workout-history-container"></div>
 
-                        <p>
-                            Track your workouts, monitor your improvements,
-                            and see how far you've come.
-                        </p>
+                    <div class="create-program-section">
+                        <h3>Log a Completed Workout</h3>
 
-                        <span class="feature-status">Coming Soon</span>
+                        <form id="workout-log-form">
+                            <label for="workout-name">Workout Name</label>
+                            <input
+                                id="workout-name"
+                                type="text"
+                                maxlength="150"
+                                required
+                                placeholder="e.g. Boxing Session"
+                            >
+
+                            <label for="workout-date">Workout Date</label>
+                            <input id="workout-date" type="date" required>
+
+                            <label for="workout-duration">Duration (minutes)</label>
+                            <input
+                                id="workout-duration"
+                                type="number"
+                                min="1"
+                                max="1440"
+                                required
+                                placeholder="e.g. 60"
+                            >
+
+                            <label for="workout-notes">Notes</label>
+                            <textarea
+                                id="workout-notes"
+                                placeholder="How did the workout go?"
+                            ></textarea>
+
+                            <button type="submit" id="save-workout-button">
+                                Save Workout
+                            </button>
+
+                            <p id="workout-form-message"></p>
+                        </form>
                     </div>
                 </section>
 
