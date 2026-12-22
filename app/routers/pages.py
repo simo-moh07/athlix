@@ -27,3 +27,8 @@ def login_page():
 @router.get("/register", response_class=FileResponse)
 def register_page():
     return FileResponse(PROJECT_DIR / "register.html")
+
+
+@router.get("/dashboard", response_class=FileResponse)
+def dashboard_page():
+    return FileResponse(PROJECT_DIR / "dashboard.html")

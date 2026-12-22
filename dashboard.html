@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATHLIX | Dashboard</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+
+            <div class="sidebar-brand">
+                <h1>ATHLIX</h1>
+                <p>ATHLETE PLATFORM</p>
+            </div>
+
+            <nav class="sidebar-navigation">
+                <a href="/dashboard" class="active">Dashboard</a>
+                <a href="/profile">My Profile</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button id="logout-button" type="button">Logout</button>
+            </div>
+
+        </aside>
+
+        <!-- Main dashboard -->
+        <main class="dashboard-main">
+
+            <div class="dashboard-topbar">
+                <div>
+                    <p class="dashboard-label">ATHLETE WORKSPACE</p>
+                    <h2>Dashboard</h2>
+                </div>
+            </div>
+
+            <!-- Welcome -->
+            <section id="welcome-section" class="welcome-card">
+                <div>
+                    <p class="dashboard-label">YOUR JOURNEY CONTINUES</p>
+                    <h2 id="welcome-message">Welcome to ATHLIX</h2>
+                    <p>Stay consistent. Track your progress. Reach your goals.</p>
+                </div>
+            </section>
+
+            <!-- Athlete overview -->
+            <section id="athlete-overview" class="dashboard-card">
+                <div class="section-heading">
+                    <div>
+                        <p class="dashboard-label">YOUR INFORMATION</p>
+                        <h2>Athlete Overview</h2>
+                    </div>
+                </div>
+
+                <div id="athlete-details">
+                    <p>Loading your athlete information...</p>
+                </div>
+
+<!-- Profile completion -->
+    <div class="profile-completion">
+        <div class="completion-header">
+            <h3>Profile Completion</h3>
+            <span id="completion-percentage">Loading...</span>
+        </div>
+
+        <div class="completion-bar">
+            <div id="completion-progress"></div>
+        </div>
+
+        <p id="completion-message">
+            Checking your profile...
+        </p>
+
+        <a href="/profile" class="edit-profile-button">
+            Edit My Profile
+         </a>
+    </div>
+            </section>
+
+            <!-- Training and progress -->
+            <div class="dashboard-grid">
+
+                <section id="training-overview" class="dashboard-card">
+                    <p class="dashboard-label">YOUR WORKOUTS</p>
+                    <h2>Training Overview</h2>
+
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏋️</div>
+
+                        <h3>No Training Plan Yet</h3>
+
+                        <p>
+                            Your personalized training programs will appear here.
+                            Get ready to take your training to the next level.
+                        </p>
+
+                        <span class="feature-status">Coming Soon</span>
+                     </div>
+                </section>
+
+                <section id="progress-overview" class="dashboard-card">
+                    <p class="dashboard-label">YOUR PERFORMANCE</p>
+                    <h2>Progress Overview</h2>
+
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+
+                        <h3>Your Progress Starts Here</h3>
+
+                        <p>
+                            Track your workouts, monitor your improvements,
+                            and see how far you've come.
+                        </p>
+
+                        <span class="feature-status">Coming Soon</span>
+                    </div>
+                </section>
+
+            </div>
+
+            <footer class="dashboard-footer">
+                <p>ATHLIX &copy; 2026 — Train with purpose.</p>
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="/static/auth.js"></script>
+    <script src="/static/dashboard.js"></script>
+
+</body>
+</html>
