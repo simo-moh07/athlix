@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from app.routers import pages, profiles
 from app.routers import auth
 from app.routers import training
+from app.routers import progress
 from app.database.operations import initialize_database
 
 
@@ -26,3 +27,4 @@ app.include_router(pages.router)
 app.include_router(profiles.router)
 app.include_router(auth.router)
 app.include_router(training.router)
+app.include_router(progress.router)
