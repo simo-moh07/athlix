@@ -13,6 +13,9 @@ const completionPercentage = document.getElementById("completion-percentage");
 const completionProgress = document.getElementById("completion-progress");
 const completionMessage = document.getElementById("completion-message");
 
+const trainingProgramsContainer =
+    document.getElementById("training-programs-container");
+
 // Update the profile completion indicator.
 function updateProfileCompletion(user, profile) {
     const fields = [
@@ -40,6 +43,106 @@ function updateProfileCompletion(user, profile) {
     } else {
         completionMessage.textContent =
             "Complete your athlete profile to get the most out of ATHLIX.";
+    }
+}
+
+// Load athlete training programs.
+async function loadTrainingPrograms() {
+    try {
+        trainingProgramsContainer.textContent =
+            "Loading your training programs...";
+
+        const response = await authFetch("/api/training/");
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not load training programs.");
+        }
+
+        const data = await response.json();
+        const programs = data.programs || [];
+
+        trainingProgramsContainer.replaceChildren();
+
+        if (programs.length === 0) {
+            const message = document.createElement("p");
+            message.textContent =
+                "You don't have any training programs yet.";
+
+            trainingProgramsContainer.appendChild(message);
+            return;
+        }
+
+        programs.forEach(program => {
+            const card = document.createElement("div");
+            card.className = "training-program-card";
+
+            const title = document.createElement("h3");
+            title.textContent = program.title;
+            card.appendChild(title);
+
+            if (program.description) {
+                const description = document.createElement("p");
+                description.textContent = program.description;
+                card.appendChild(description);
+            }
+
+            const duration = document.createElement("p");
+            duration.textContent =
+                "Duration: " + program.duration_weeks + " weeks";
+            card.appendChild(duration);
+
+            const daysHeading = document.createElement("h4");
+            daysHeading.textContent = "Workout Schedule";
+            card.appendChild(daysHeading);
+
+            (program.days || []).forEach(day => {
+                const daySection = document.createElement("div");
+                daySection.className = "training-day";
+
+                const dayTitle = document.createElement("h4");
+                dayTitle.textContent =
+                    "Day " + day.day_number + ": " + day.title;
+                daySection.appendChild(dayTitle);
+
+                if (day.description) {
+                    const dayDescription = document.createElement("p");
+                    dayDescription.textContent = day.description;
+                    daySection.appendChild(dayDescription);
+                }
+
+                const exerciseList = document.createElement("ul");
+
+                (day.exercises || []).forEach(exercise => {
+                    const item = document.createElement("li");
+
+                    item.textContent =
+                        exercise.exercise_name +
+                        " — " +
+                        exercise.sets + " sets × " +
+                        exercise.repetitions +
+                        " reps (Rest: " +
+                        exercise.rest_seconds + " sec)";
+
+                    exerciseList.appendChild(item);
+                });
+
+                daySection.appendChild(exerciseList);
+                card.appendChild(daySection);
+            });
+
+            trainingProgramsContainer.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Training programs error:", error);
+
+        trainingProgramsContainer.textContent =
+            "Could not load your training programs. Please try again.";
     }
 }
 
@@ -123,8 +226,202 @@ async function loadDashboard() {
     }
 }
 
+
+// =================================
+// TRAINING PROGRAM CREATION
+// =================================
+
+const createProgramForm = document.getElementById("create-program-form");
+const programDaysContainer = document.getElementById("program-days-container");
+const addTrainingDayButton = document.getElementById("add-training-day");
+const programFormMessage = document.getElementById("program-form-message");
+const saveProgramButton = document.getElementById("save-program-button");
+
+const originalDayTemplate = programDaysContainer.firstElementChild.cloneNode(true);
+
+// Update day and exercise numbering.
+function updateProgramFormNumbers() {
+    const days = programDaysContainer.querySelectorAll(".program-day-form");
+
+    days.forEach((day, dayIndex) => {
+        day.querySelector("h4").textContent =
+            "Training Day " + (dayIndex + 1);
+
+        const exercises = day.querySelectorAll(".program-exercise-form");
+
+        exercises.forEach((exercise, exerciseIndex) => {
+            exercise.querySelector("h5").textContent =
+                "Exercise " + (exerciseIndex + 1);
+        });
+    });
+}
+
+// Add another exercise to a training day.
+programDaysContainer.addEventListener("click", function (event) {
+    if (!event.target.classList.contains("add-exercise-button")) {
+        return;
+    }
+
+    const day = event.target.closest(".program-day-form");
+    const exercisesContainer =
+        day.querySelector(".day-exercises-container");
+
+    const newExercise = exercisesContainer.firstElementChild.cloneNode(true);
+
+    newExercise.querySelectorAll("input").forEach(input => {
+        input.value = "";
+    });
+
+    newExercise.querySelector(".exercise-sets").value = 3;
+    newExercise.querySelector(".exercise-rest").value = 60;
+
+    exercisesContainer.appendChild(newExercise);
+    updateProgramFormNumbers();
+});
+
+// Add another training day.
+addTrainingDayButton.addEventListener("click", function () {
+    const currentDays =
+        programDaysContainer.querySelectorAll(".program-day-form");
+
+    if (currentDays.length >= 7) {
+        programFormMessage.textContent =
+            "A program can have a maximum of 7 training days.";
+        return;
+    }
+
+    const newDay = originalDayTemplate.cloneNode(true);
+
+    newDay.querySelectorAll("input").forEach(input => {
+        input.value = "";
+    });
+
+    newDay.querySelector(".exercise-sets").value = 3;
+    newDay.querySelector(".exercise-rest").value = 60;
+
+    programDaysContainer.appendChild(newDay);
+
+    programFormMessage.textContent = "";
+    updateProgramFormNumbers();
+});
+
+// Submit the training program.
+createProgramForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    programFormMessage.textContent = "";
+    saveProgramButton.disabled = true;
+    saveProgramButton.textContent = "Creating program...";
+
+    try {
+        const dayForms =
+            programDaysContainer.querySelectorAll(".program-day-form");
+
+        const days = Array.from(dayForms).map((day, dayIndex) => {
+            const exerciseForms =
+                day.querySelectorAll(".program-exercise-form");
+
+            const exercises = Array.from(exerciseForms).map(
+                (exercise, exerciseIndex) => ({
+                    exercise_name:
+                        exercise.querySelector(".exercise-name").value.trim(),
+
+                    sets: Number(
+                        exercise.querySelector(".exercise-sets").value
+                    ),
+
+                    repetitions:
+                        exercise.querySelector(".exercise-repetitions").value.trim(),
+
+                    rest_seconds: Number(
+                        exercise.querySelector(".exercise-rest").value
+                    ),
+
+                    exercise_order: exerciseIndex + 1,
+
+                    notes:
+                        exercise.querySelector(".exercise-notes").value.trim() || null
+                })
+            );
+
+            return {
+                day_number: dayIndex + 1,
+
+                title: day.querySelector(".day-title").value.trim(),
+
+                description:
+                    day.querySelector(".day-description").value.trim() || null,
+
+                exercises: exercises
+            };
+        });
+
+        const program = {
+            title: document.getElementById("program-title").value.trim(),
+
+            description:
+                document.getElementById("program-description").value.trim() || null,
+
+            duration_weeks: Number(
+                document.getElementById("program-duration").value
+            ),
+
+            days: days
+        };
+
+        const response = await authFetch("/api/training/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(program)
+        });
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            const errorMessage =
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Please check your program details and try again.";
+
+            throw new Error(errorMessage);
+        }
+
+        programFormMessage.textContent =
+            "Training program created successfully!";
+
+        createProgramForm.reset();
+
+        programDaysContainer.replaceChildren(
+            originalDayTemplate.cloneNode(true)
+        );
+
+        updateProgramFormNumbers();
+
+        await loadTrainingPrograms();
+
+    } catch (error) {
+        console.error("Program creation error:", error);
+
+        programFormMessage.textContent =
+            error.message || "Could not create the training program.";
+
+    } finally {
+        saveProgramButton.disabled = false;
+        saveProgramButton.textContent = "Create Training Program";
+    }
+});
+
 // Logout button.
 logoutButton.addEventListener("click", logout);
 
-// Load dashboard when the page opens.
+// Load dashboard and training programs independently.
 loadDashboard();
+loadTrainingPrograms();
+

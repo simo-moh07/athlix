@@ -384,3 +384,47 @@ body.dashboard-page {
     font-size: 12px;
     font-weight: bold;
 }
+
+/* =================================
+   TRAINING PROGRAMS
+================================= */
+
+.training-program-card {
+    margin-top: 18px;
+    padding: 22px;
+    background: #202f46;
+    border: 1px solid #34445e;
+    border-radius: 12px;
+}
+
+.training-program-card h3 {
+    margin-top: 0;
+    color: #4ade80;
+    font-size: 20px;
+}
+
+.training-program-card h4 {
+    color: #e2e8f0;
+}
+
+.training-program-card p {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.training-day {
+    margin-top: 18px;
+    padding: 15px;
+    background: #17243a;
+    border-radius: 8px;
+}
+
+.training-day ul {
+    padding-left: 20px;
+    color: #cbd5e1;
+}
+
+.training-day li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
