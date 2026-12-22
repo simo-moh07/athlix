@@ -1,71 +1,188 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATHLIX</title>
+    <title>ATHLIX | AI-Assisted Sports Training Platform</title>
     <link rel="stylesheet" href="/static/styles.css">
-    <script src="/static/app.js" defer></script>
 </head>
-<body>
-    <main>
-        <h1>ATHLIX</h1>
-        <p>Training plans and progress tracking for athletes and coaches.</p>
+<body class="landing-page">
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a href="/" class="brand">ATHLIX</a>
 
-        <h2>Athlete profile</h2>
+            <nav class="nav-links" aria-label="Primary navigation">
+                <a href="#features">Features</a>
+                <a href="#sports">Sports</a>
+                <a href="#how-it-works">How It Works</a>
+            </nav>
 
-        <form id="profile-form">
-            <p>
-                <label for="sport">Sport</label>
-                <select id="sport" name="sport" required disabled>
-                    <option value="">Select a sport</option>
-                </select>
-            </p>
+            <div class="nav-actions">
+                <a href="/login" class="btn btn-ghost">Log In</a>
+                <a href="/register" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </header>
 
-            <p id="sport-message" role="status">Choose a sport to begin.</p>
+    <main class="landing-main">
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <span class="eyebrow">Independent Athlete Platform</span>
+                    <h1>Structured training built around your sport and schedule.</h1>
+                    <p class="hero-text">
+                        ATHLIX helps athletes without a personal coach organize profiles, experience levels,
+                        and weekly training availability in one private workspace.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="/register" class="btn btn-primary">Create Account</a>
+                        <a href="/login" class="btn btn-secondary">Sign In</a>
+                    </div>
+                </div>
 
-            <p>
-                <label for="level">Experience level</label>
-                <select id="level" name="level" required>
-                    <option value="">Select your level</option>
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
-                </select>
-            </p>
+                <aside class="hero-panel" aria-label="Platform capabilities overview">
+                    <div class="panel-top">
+                        <span class="panel-dot" aria-hidden="true"></span>
+                        <span>ATHLIX Workspace</span>
+                    </div>
+                    <ul class="panel-list">
+                        <li>
+                            <span>Disciplines</span>
+                            <strong>Boxing &bull; Football &bull; Cycling</strong>
+                        </li>
+                        <li>
+                            <span>Levels</span>
+                            <strong>Beginner &bull; Intermediate &bull; Advanced</strong>
+                        </li>
+                        <li>
+                            <span>Availability</span>
+                            <strong>1 to 7 days / week</strong>
+                        </li>
+                        <li>
+                            <span>AI Engine</span>
+                            <strong>Planned roadmap feature</strong>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
 
-            <p>
-                <label for="training-days">Available training days per week</label>
-                <input
-                    id="training-days"
-                    name="training_days"
-                    type="number"
-                    min="1"
-                    max="7"
-                    step="1"
-                    value="3"
-                    required
-                >
-            </p>
+        <section id="features" class="section">
+            <div class="container">
+                <div class="section-heading">
+                    <h2>Why ATHLIX</h2>
+                    <p>Core tools already in place, with room to grow as the platform evolves.</p>
+                </div>
 
-            <button id="save-button" type="submit" disabled>
-                Save profile
-            </button>
-        </form>
+                <div class="grid-4">
+                    <article class="surface-card">
+                        <span class="card-index">01</span>
+                        <h3>Athlete Profiles</h3>
+                        <p>Create profiles capturing sport, level, and weekly training days.</p>
+                    </article>
 
-        <p id="profile-message" role="status"></p>
+                    <article class="surface-card">
+                        <span class="card-index">02</span>
+                        <h3>Account Isolation</h3>
+                        <p>Authenticated access ensures you only view and edit your own profiles.</p>
+                    </article>
 
-        <hr>
+                    <article class="surface-card">
+                        <span class="card-index">03</span>
+                        <h3>Multi-Sport Ready</h3>
+                        <p>Organize training goals across disciplines under one login.</p>
+                    </article>
 
-        <section id="dashboard">
-            <h2>Athlete dashboard</h2>
-            <p>Your saved athlete profiles.</p>
+                    <article class="surface-card">
+                        <span class="card-index">04</span>
+                        <h3>Future AI Engine</h3>
+                        <p>Foundation ready for upcoming personalized training recommendations.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
 
-            <div id="profiles-container" aria-live="polite">
-                <p>Loading athlete profiles...</p>
+        <section id="sports" class="section section-tinted">
+            <div class="container">
+                <div class="section-heading">
+                    <h2>Supported Sports</h2>
+                    <p>Initial disciplines tailored for independent progression.</p>
+                </div>
+
+                <div class="grid-3">
+                    <article class="surface-card sport-card">
+                        <span class="tag">Combat &amp; Conditioning</span>
+                        <h3>Boxing</h3>
+                        <p>Balance footwork, bag rounds, conditioning, and recovery days.</p>
+                    </article>
+
+                    <article class="surface-card sport-card">
+                        <span class="tag">Agility &amp; Endurance</span>
+                        <h3>Football</h3>
+                        <p>Structure match fitness, technical sessions, and weekly load.</p>
+                    </article>
+
+                    <article class="surface-card sport-card">
+                        <span class="tag">Stamina &amp; Power</span>
+                        <h3>Cycling</h3>
+                        <p>Plan endurance rides, tempo sessions, and weekly volume around your calendar.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="section">
+            <div class="container">
+                <div class="section-heading">
+                    <h2>How It Works</h2>
+                    <p>Start in three straightforward steps.</p>
+                </div>
+
+                <div class="grid-3">
+                    <div class="surface-card step-card">
+                        <span class="step-badge">1</span>
+                        <h3>Register</h3>
+                        <p>Create your account to unlock your private athlete workspace.</p>
+                    </div>
+                    <div class="surface-card step-card">
+                        <span class="step-badge">2</span>
+                        <h3>Configure Profile</h3>
+                        <p>Select your sport, skill level, and training days per week.</p>
+                    </div>
+                    <div class="surface-card step-card">
+                        <span class="step-badge">3</span>
+                        <h3>Update &amp; Track</h3>
+                        <p>Edit or manage your saved profiles as your routine changes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="container cta-box">
+                <h2>Ready to set up your training profile?</h2>
+                <p>Register a new account or sign in to manage your existing ATHLIX profiles.</p>
+                <div class="hero-actions">
+                    <a href="/register" class="btn btn-primary">Get Started</a>
+                    <a href="/login" class="btn btn-secondary">Log In</a>
+                </div>
             </div>
         </section>
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <div>
+                <a href="/" class="brand">ATHLIX</a>
+                <p class="footer-note">AI-Assisted Sports Training Platform</p>
+            </div>
+            <div class="footer-links">
+                <a href="#features">Features</a>
+                <a href="#sports">Sports</a>
+                <a href="/login">Log In</a>
+                <a href="/register">Register</a>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>
