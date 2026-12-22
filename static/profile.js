@@ -1,142 +1,86 @@
-// Require login before accessing an athlete profile
-if (!localStorage.getItem("access_token")) {
+
+// Require login.
+if (!isLoggedIn()) {
     window.location.href = "/login";
 }
 
 const athleteDetails = document.getElementById("athlete-details");
 
-// Get the profile ID from the URL
-const urlParams = new URLSearchParams(window.location.search);
-const profileId = urlParams.get("id");
-
+// Load the athlete's profile.
 async function loadAthleteProfile() {
-    if (!profileId || !/^\d+$/.test(profileId)) {
-        athleteDetails.textContent = "Invalid athlete profile ID.";
-        return;
-    }
-
     try {
-        const response = await authFetch("/api/profiles/" + profileId);
+        const response = await authFetch("/api/profiles");
 
-        if (response.status === 404) {
-            athleteDetails.textContent = "Athlete profile not found.";
+        if (response.status === 401) {
+            logout();
             return;
         }
 
         if (!response.ok) {
-            throw new Error("Could not load athlete profile");
+            throw new Error("Could not load athlete profile.");
         }
 
-        const profile = await response.json();
+        const profiles = await response.json();
 
-        athleteDetails.innerHTML = "";
+        // No profile exists: show the creation form.
+        if (profiles.length === 0) {
+            showCreateForm();
+            return;
+        }
 
-        // Create profile card
-        const card = document.createElement("article");
-        card.className = "profile-card";
-
-        const title = document.createElement("h2");
-        title.textContent = profile.sport;
-
-        const level = document.createElement("p");
-        level.textContent = "Experience level: " + profile.level;
-
-        const days = document.createElement("p");
-        days.textContent =
-            "Training days per week: " + profile.training_days;
-
-        const id = document.createElement("p");
-        id.className = "profile-id";
-        id.textContent = "Profile ID: " + profile.id;
-
-        // Create action buttons
-        const actions = document.createElement("div");
-        actions.className = "profile-actions";
-
-        const editButton = document.createElement("button");
-        editButton.textContent = "Edit Profile";
-        editButton.type = "button";
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete Profile";
-        deleteButton.type = "button";
-        deleteButton.className = "delete-button";
-
-        actions.append(editButton, deleteButton);
-
-        card.append(title, level, days, id, actions);
-        athleteDetails.appendChild(card);
-
-        // Edit button
-        editButton.addEventListener("click", function () {
-            showEditForm(profile);
-        });
-
-        // Delete button
-        deleteButton.addEventListener("click", deleteAthleteProfile);
+        // A profile exists: display it.
+        displayProfile(profiles[0]);
 
     } catch (error) {
         console.error(error);
         athleteDetails.textContent =
-            "Could not load athlete profile. Please try again.";
+            "Could not load your profile. Please try again.";
     }
 }
 
+// Create a new athlete profile.
+function showCreateForm() {
+    athleteDetails.replaceChildren();
 
-// Display the edit form
-function showEditForm(profile) {
-    athleteDetails.innerHTML = "";
+    const heading = document.createElement("h2");
+    heading.textContent = "Create Your Athlete Profile";
 
     const form = document.createElement("form");
     form.className = "edit-form";
 
-    // Sport selection
+    // Sport selection.
     const sportLabel = document.createElement("label");
     sportLabel.textContent = "Sport";
 
     const sportSelect = document.createElement("select");
     sportSelect.required = true;
 
-    const sports = ["Boxing", "Football", "Cycling"];
-
-    for (const sport of sports) {
+    ["Boxing", "Football", "Cycling"].forEach(sport => {
         const option = document.createElement("option");
         option.value = sport;
         option.textContent = sport;
-
-        if (sport === profile.sport) {
-            option.selected = true;
-        }
-
         sportSelect.appendChild(option);
-    }
+    });
 
     sportLabel.appendChild(sportSelect);
 
-    // Experience level selection
+    // Experience level.
     const levelLabel = document.createElement("label");
     levelLabel.textContent = "Experience level";
 
     const levelSelect = document.createElement("select");
     levelSelect.required = true;
 
-    const levels = ["Beginner", "Intermediate", "Advanced"];
-
-    for (const level of levels) {
+    ["Beginner", "Intermediate", "Advanced"].forEach(level => {
         const option = document.createElement("option");
         option.value = level;
         option.textContent = level;
-
-        if (level === profile.level) {
-            option.selected = true;
-        }
-
         levelSelect.appendChild(option);
-    }
+    });
 
     levelLabel.appendChild(levelSelect);
 
-    // Training days input
+    // Training days.
     const daysLabel = document.createElement("label");
     daysLabel.textContent = "Training days per week";
 
@@ -144,108 +88,238 @@ function showEditForm(profile) {
     daysInput.type = "number";
     daysInput.min = "1";
     daysInput.max = "7";
-    daysInput.step = "1";
-    daysInput.value = profile.training_days;
+    daysInput.value = "3";
     daysInput.required = true;
 
     daysLabel.appendChild(daysInput);
 
-    // Save button
-    const saveButton = document.createElement("button");
-    saveButton.type = "submit";
-    saveButton.textContent = "Save Changes";
-
-    // Cancel button
-    const cancelButton = document.createElement("button");
-    cancelButton.type = "button";
-    cancelButton.textContent = "Cancel";
-    cancelButton.className = "cancel-button";
+    // Submit button.
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.textContent = "Create Profile";
 
     form.append(
         sportLabel,
         levelLabel,
         daysLabel,
-        saveButton,
-        cancelButton
+        submitButton
     );
 
-    athleteDetails.appendChild(form);
+    athleteDetails.append(heading, form);
 
-    // Save updated profile
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        const updatedProfile = {
+        const profileData = {
             sport: sportSelect.value,
             level: levelSelect.value,
             training_days: Number(daysInput.value)
         };
 
-        saveButton.disabled = true;
-        saveButton.textContent = "Saving...";
+        submitButton.disabled = true;
+        submitButton.textContent = "Creating...";
 
         try {
-            const response = await authFetch("/api/profiles/" + profileId, {
-                method: "PUT",
+            const response = await authFetch("/api/profiles", {
+                method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(updatedProfile)
+                body: JSON.stringify(profileData)
             });
 
-            if (!response.ok) {
-                throw new Error("Could not update profile");
+            if (response.status === 401) {
+                logout();
+                return;
             }
 
-            alert("Profile updated successfully!");
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(
+                    errorData.detail || "Could not create profile."
+                );
+            }
+
+            alert("Athlete profile created successfully!");
 
             await loadAthleteProfile();
 
         } catch (error) {
             console.error(error);
-            alert("Could not update profile. Please try again.");
+            alert(error.message);
 
-            saveButton.disabled = false;
-            saveButton.textContent = "Save Changes";
+            submitButton.disabled = false;
+            submitButton.textContent = "Create Profile";
         }
-    });
-
-    // Cancel editing
-    cancelButton.addEventListener("click", function () {
-        loadAthleteProfile();
     });
 }
 
+// Display an existing profile.
+function displayProfile(profile) {
+    athleteDetails.replaceChildren();
 
-// Delete athlete profile
-async function deleteAthleteProfile() {
-    const confirmed = confirm(
-        "Are you sure you want to delete this athlete profile? This action cannot be undone."
+    const heading = document.createElement("h2");
+    heading.textContent = profile.sport;
+
+    const level = document.createElement("p");
+    level.textContent = "Experience level: " + profile.level;
+
+    const days = document.createElement("p");
+    days.textContent =
+        "Training days per week: " + profile.training_days;
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit Profile";
+    editButton.type = "button";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete Profile";
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+
+    athleteDetails.append(
+        heading,
+        level,
+        days,
+        editButton,
+        deleteButton
     );
 
-    if (!confirmed) {
+    editButton.addEventListener("click", () => {
+        showEditForm(profile);
+    });
+
+    deleteButton.addEventListener("click", () => {
+        deleteAthleteProfile(profile.id);
+    });
+}
+
+// Edit an existing profile.
+function showEditForm(profile) {
+    athleteDetails.replaceChildren();
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Edit Athlete Profile";
+
+    const form = document.createElement("form");
+
+    const sportSelect = document.createElement("select");
+    ["Boxing", "Football", "Cycling"].forEach(sport => {
+        const option = document.createElement("option");
+        option.value = sport;
+        option.textContent = sport;
+        option.selected = sport === profile.sport;
+        sportSelect.appendChild(option);
+    });
+
+    const levelSelect = document.createElement("select");
+    ["Beginner", "Intermediate", "Advanced"].forEach(level => {
+        const option = document.createElement("option");
+        option.value = level;
+        option.textContent = level;
+        option.selected = level === profile.level;
+        levelSelect.appendChild(option);
+    });
+
+    const daysInput = document.createElement("input");
+    daysInput.type = "number";
+    daysInput.min = "1";
+    daysInput.max = "7";
+    daysInput.value = profile.training_days;
+    daysInput.required = true;
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.textContent = "Save Changes";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+
+    form.append(
+        sportSelect,
+        levelSelect,
+        daysInput,
+        saveButton,
+        cancelButton
+    );
+
+    athleteDetails.append(heading, form);
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        saveButton.disabled = true;
+
+        try {
+            const response = await authFetch(
+                "/api/profiles/" + profile.id,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        sport: sportSelect.value,
+                        level: levelSelect.value,
+                        training_days: Number(daysInput.value)
+                    })
+                }
+            );
+
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not update profile.");
+            }
+
+            alert("Profile updated successfully!");
+            await loadAthleteProfile();
+
+        } catch (error) {
+            console.error(error);
+            alert(error.message);
+            saveButton.disabled = false;
+        }
+    });
+
+    cancelButton.addEventListener("click", () => {
+        displayProfile(profile);
+    });
+}
+
+// Delete an existing profile.
+async function deleteAthleteProfile(profileId) {
+    if (!confirm("Are you sure you want to delete your athlete profile?")) {
         return;
     }
 
     try {
-       const response = await authFetch("/api/profiles/" + profileId, {
-        method: "DELETE"
-        });
+        const response = await authFetch(
+            "/api/profiles/" + profileId,
+            { method: "DELETE" }
+        );
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
 
         if (!response.ok) {
-            throw new Error("Could not delete profile");
+            throw new Error("Could not delete profile.");
         }
 
         alert("Profile deleted successfully!");
-
-        window.location.href = "/";
+        await loadAthleteProfile();
 
     } catch (error) {
         console.error(error);
-        alert("Could not delete profile. Please try again.");
+        alert(error.message);
     }
 }
 
-
-// Load profile when page opens
+// Load the page.
 loadAthleteProfile();

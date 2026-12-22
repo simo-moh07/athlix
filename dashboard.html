@@ -93,18 +93,97 @@
                     <p class="dashboard-label">YOUR WORKOUTS</p>
                     <h2>Training Overview</h2>
 
-                    <div class="empty-state">
-                        <div class="empty-state-icon">🏋️</div>
+                    <div id="training-programs-container">
+                        <p>Loading your training programs...</p>
+                    </div>
 
-                        <h3>No Training Plan Yet</h3>
+                    <!-- Create Training Program -->
+                    <div class="create-program-section">
+                        <h3>Create a Training Program</h3>
+                        <p>Build a training plan with workout days and exercises.</p>
 
-                        <p>
-                            Your personalized training programs will appear here.
-                            Get ready to take your training to the next level.
-                        </p>
+                        <form id="create-program-form">
 
-                        <span class="feature-status">Coming Soon</span>
-                     </div>
+                            <label for="program-title">Program Title</label>
+                            <input
+                                type="text"
+                                id="program-title"
+                                placeholder="e.g. Beginner Boxing Program"
+                                required
+                             >
+
+                            <label for="program-description">Description</label>
+                            <textarea
+                                id="program-description"
+                                placeholder="Describe the training program..."
+                            ></textarea>
+
+                            <label for="program-duration">Duration (weeks)</label>
+                            <input
+                                type="number"
+                                id="program-duration"
+                                min="1"
+                                max="52"
+                                value="4"
+                                required
+                            >
+
+                            <div id="program-days-container">
+                                <div class="program-day-form">
+                                    <h4>Training Day 1</h4>
+
+                                    <label>Day Title</label>
+                                    <input type="text" class="day-title"
+                                        placeholder="e.g. Boxing Fundamentals" required>
+
+                                    <label>Day Description</label>
+                                    <input type="text" class="day-description"
+                                        placeholder="Describe this workout">
+
+                                    <div class="day-exercises-container">
+                                        <div class="program-exercise-form">
+                                            <h5>Exercise 1</h5>
+
+                                            <label>Exercise Name</label>
+                                            <input type="text" class="exercise-name"
+                                                placeholder="e.g. Jump Rope" required>
+
+                                            <label>Sets</label>
+                                            <input type="number" class="exercise-sets"
+                                                min="1" value="3" required>
+
+                                            <label>Repetitions / Duration</label>
+                                            <input type="text" class="exercise-repetitions"
+                                                placeholder="e.g. 12 reps or 2 minutes" required>
+
+                                            <label>Rest (seconds)</label>
+                                            <input type="number" class="exercise-rest"
+                                                min="0" value="60" required>
+
+                                            <label>Notes</label>
+                                            <input type="text" class="exercise-notes"
+                                                placeholder="Optional instructions">
+                                        </div>
+                                    </div>
+
+                                    <button type="button" class="add-exercise-button">
+                                        + Add Exercise
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="button" id="add-training-day">
+                                + Add Training Day
+                            </button>
+
+                            <button type="submit" id="save-program-button">
+                                Create Training Program
+                            </button>
+
+                            <p id="program-form-message"></p>
+
+                        </form>
+                    </div>
                 </section>
 
                 <section id="progress-overview" class="dashboard-card">

@@ -6,20 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Athlete Profile | ATHLIX</title>
     <link rel="stylesheet" href="/static/styles.css">
+    <link rel="stylesheet" href="/static/dashboard.css">
     <script src="/static/auth.js" defer></script>
     <script src="/static/profile.js" defer></script>
 </head>
-<body>
-    <main>
-        <h1>ATHLIX</h1>
-        <p>Individual athlete profile</p>
+<body class="dashboard-page">
+    <main class="dashboard-main">
+        <a href="/dashboard">← Back to dashboard</a>
 
-        <a href="/" class="back-link">← Back to dashboard</a>
+        <h1>Athlete Profile</h1>
+        <p>Create or manage your individual athlete profile.</p>
 
-        <section id="athlete-details">
+        <section id="athlete-details" class="dashboard-card">
             <p>Loading athlete profile...</p>
         </section>
     </main>
 </body>
 </html>
-   
