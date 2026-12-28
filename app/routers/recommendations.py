@@ -1,7 +1,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.core.dependencies import get_current_user
 from app.routers.profiles import get_current_athlete
 from app.database.operations import get_all_profiles
 from app.services.recommendation_engine import generate_recommendation

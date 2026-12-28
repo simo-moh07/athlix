@@ -4,17 +4,17 @@
 LEVEL_SETTINGS = {
     "Beginner": {
         "sets": 2,
-        "rest_seconds": 90,
+        "rest_adjustment_seconds": 30,
         "description": "A beginner-friendly schedule focused on learning technique and building consistency."
     },
     "Intermediate": {
         "sets": 3,
-        "rest_seconds": 60,
+        "rest_adjustment_seconds": 0,
         "description": "A balanced schedule focused on improving fitness, strength and performance."
     },
     "Advanced": {
         "sets": 4,
-        "rest_seconds": 45,
+        "rest_adjustment_seconds": -15,
         "description": "A challenging schedule focused on developing performance and training capacity."
     }
 }
@@ -120,7 +120,6 @@ TRAINING_PLANS = {
 }
 
 
-
 def generate_recommendation(profile: dict) -> dict:
     """
     Generate a personalized weekly training recommendation
@@ -144,7 +143,6 @@ def generate_recommendation(profile: dict) -> dict:
     available_sessions = TRAINING_PLANS[sport]
 
     # Spread training sessions across a seven-day week.
-    # This leaves recovery days between sessions when possible.
     training_positions = [
         round(i * 7 / training_days)
         for i in range(training_days)
@@ -166,8 +164,8 @@ def generate_recommendation(profile: dict) -> dict:
                 "sets": level_settings["sets"],
                 "repetitions": repetitions,
                 "rest_seconds": max(
-                    session_rest,
-                    level_settings["rest_seconds"]
+                    30,
+                    session_rest + level_settings["rest_adjustment_seconds"]
                 ),
             })
 
@@ -207,6 +205,7 @@ def generate_recommendation(profile: dict) -> dict:
         "safety_note": (
             "Start each session with a warm-up and finish with a cool-down. "
             "Adjust exercise intensity to your fitness level and allow recovery "
-            "between demanding sessions. Rest days are included in the weekly schedule."
+            "between demanding sessions. Rest days are included when your "
+            "selected training frequency allows them."
         )
     }
