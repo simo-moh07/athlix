@@ -524,6 +524,88 @@ hr {
     flex-wrap: wrap;
 }
 
+/* ===== Task 1: hero section ===== */
+.landing-page .hero {
+    padding: 88px 0 96px;
+    background: radial-gradient(ellipse 60% 70% at 85% 20%, rgba(74, 222, 128, 0.16), transparent 70%);
+    border-bottom: 1px solid var(--border);
+}
+
+.landing-page .hero h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+}
+
+.landing-page .hero-text {
+    max-width: 52ch;
+    line-height: 1.7;
+    margin-bottom: 32px;
+}
+
+.landing-page .hero-panel {
+    border-top: 3px solid var(--accent);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.landing-page .btn {
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.landing-page .btn:hover {
+    transform: translateY(-2px);
+}
+/* ===== Task 1: sections and cards ===== */
+.landing-page .section {
+    padding: 88px 0;
+}
+
+.landing-page .section-heading {
+    margin-bottom: 40px;
+}
+
+.landing-page .section-heading h2 {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+
+.landing-page .surface-card {
+    padding: 28px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.landing-page .surface-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+}
+
+.landing-page .surface-card h3 {
+    margin: 16px 0 10px;
+}
+
+.landing-page .surface-card p {
+    line-height: 1.65;
+}
+
+.landing-page .card-index,
+.landing-page .tag {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.landing-page .cta-box {
+    text-align: center;
+    padding-top: 56px;
+    padding-bottom: 56px;
+}
+
+.landing-page .cta-box .hero-actions {
+    justify-content: center;
+    margin-top: 24px;
+}
 @media (max-width: 960px) {
     .hero-grid,
     .grid-4 {
@@ -559,5 +641,41 @@ hr {
 
     .cta-box {
         padding: 28px 20px;
+    }
+}
+/* ===== Task 2: phones ===== */
+@media (max-width: 680px) {
+    .landing-page .nav-bar {
+        flex-wrap: wrap;
+        height: auto;
+        row-gap: 8px;
+        padding-top: 12px;
+        padding-bottom: 8px;
+    }
+
+    .landing-page .nav-links {
+        display: flex;
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .landing-page .nav-links a {
+        padding: 10px 0;
+    }
+
+    .landing-page .hero {
+        padding: 40px 0 56px;
+    }
+
+    .landing-page .section {
+        padding: 56px 0;
+        scroll-margin-top: 130px;
+    }
+
+    .landing-page .panel-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
     }
 }
