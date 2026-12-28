@@ -16,6 +16,10 @@ const completionMessage = document.getElementById("completion-message");
 const trainingProgramsContainer =
     document.getElementById("training-programs-container");
 
+const recommendationsContainer = document.getElementById(
+    "recommendations-container"
+);
+
 // Update the profile completion indicator.
 function updateProfileCompletion(user, profile) {
     const fields = [
@@ -143,6 +147,90 @@ async function loadTrainingPrograms() {
 
         trainingProgramsContainer.textContent =
             "Could not load your training programs. Please try again.";
+    }
+}
+
+// Load personalized training recommendations
+async function loadRecommendations() {
+    if (!recommendationsContainer) return;
+
+    try {
+        const response = await authFetch("/api/recommendations/");
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
+
+        if (response.status === 404) {
+            recommendationsContainer.textContent =
+                "Please create your athlete profile to receive training recommendations.";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Failed to load recommendations.");
+        }
+
+        const data = await response.json();
+
+        recommendationsContainer.replaceChildren();
+
+        const summary = document.createElement("p");
+        summary.textContent =
+            `${data.sport} | ${data.level} | ${data.training_days} training days per week`;
+        recommendationsContainer.appendChild(summary);
+
+        const description = document.createElement("p");
+        description.textContent = data.description;
+        recommendationsContainer.appendChild(description);
+
+       data.schedule.forEach(day => {
+
+            const dayCard = document.createElement("div");
+
+            const heading = document.createElement("h3");
+            heading.textContent = `Day ${day.day_number}: ${day.title}`;
+            dayCard.appendChild(heading);
+
+            const focus = document.createElement("p");
+            focus.textContent = `Focus: ${day.focus}`;
+            dayCard.appendChild(focus);
+
+            if (day.is_rest_day) {
+                const description = document.createElement("p");
+                description.textContent =
+                    "Recovery and muscle repair. Take a break and let your body recover.";
+
+                dayCard.appendChild(description);
+            } else {
+                const exerciseList = document.createElement("ul");
+
+                day.exercises.forEach(exercise => {
+                    const item = document.createElement("li");
+
+                    item.textContent =
+                        `${exercise.exercise_name} — ` +
+                        `${exercise.sets} sets × ${exercise.repetitions} ` +
+                        `(Rest: ${exercise.rest_seconds} seconds)`;
+
+                    exerciseList.appendChild(item);
+                });
+
+                dayCard.appendChild(exerciseList);
+            }
+
+            recommendationsContainer.appendChild(dayCard);
+        });
+
+        const safetyNote = document.createElement("p");
+        safetyNote.textContent = data.safety_note;
+        recommendationsContainer.appendChild(safetyNote);
+
+    } catch (error) {
+        console.error("Recommendations error:", error);
+        recommendationsContainer.textContent =
+            "Unable to load recommendations. Please try again later.";
     }
 }
 
@@ -421,9 +509,10 @@ createProgramForm.addEventListener("submit", async function (event) {
 // Logout button.
 logoutButton.addEventListener("click", logout);
 
-// Load dashboard and training programs independently.
+// Load dashboard, training programs, and recommendations independently.
 loadDashboard();
 loadTrainingPrograms();
+loadRecommendations();
 
 // ==============================
 // WORKOUT PROGRESS TRACKING
