@@ -643,3 +643,39 @@ hr {
         padding: 28px 20px;
     }
 }
+/* ===== Task 2: phones ===== */
+@media (max-width: 680px) {
+    .landing-page .nav-bar {
+        flex-wrap: wrap;
+        height: auto;
+        row-gap: 8px;
+        padding-top: 12px;
+        padding-bottom: 8px;
+    }
+
+    .landing-page .nav-links {
+        display: flex;
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .landing-page .nav-links a {
+        padding: 10px 0;
+    }
+
+    .landing-page .hero {
+        padding: 40px 0 56px;
+    }
+
+    .landing-page .section {
+        padding: 56px 0;
+        scroll-margin-top: 130px;
+    }
+
+    .landing-page .panel-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}
