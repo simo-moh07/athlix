@@ -34,7 +34,7 @@ loginForm.addEventListener("submit", async function (event) {
 
         loginMessage.textContent = "Login successful!";
 
-        window.location.href = "/";
+        window.location.href = "/dashboard";
 
     } catch (error) {
         console.error(error);
