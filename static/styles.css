@@ -679,3 +679,47 @@ hr {
         gap: 4px;
     }
 }
+/* ===== Fix: profile page squeezed into a narrow column ===== */
+body.dashboard-page > .dashboard-main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 900px;
+}/* ===== Fix: long text overflowing dashboard boxes ===== */
+body.dashboard-page #athlete-details p {
+    overflow-wrap: anywhere;
+}body.dashboard-page #athlete-details {
+    grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+}/* ===== Fix: dashboard forms layout ===== */
+body.dashboard-page #create-program-form,
+body.dashboard-page #workout-log-form,
+body.dashboard-page #program-days-container,
+body.dashboard-page .program-day-form,
+body.dashboard-page .day-exercises-container,
+body.dashboard-page .program-exercise-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+body.dashboard-page .create-program-section input,
+body.dashboard-page .create-program-section textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+body.dashboard-page .create-program-section textarea {
+    min-height: 90px;
+    padding: 12px 14px;
+    background: #1f2a3d;
+    color: #f1f5f9;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+body.dashboard-page .create-program-section button {
+    align-self: flex-start;
+    margin-top: 10px;
+}
