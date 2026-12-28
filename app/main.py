@@ -6,6 +6,7 @@ from app.routers import auth
 from app.routers import training
 from app.routers import progress
 from app.database.operations import initialize_database
+from app.routers import recommendations
 
 
 app = FastAPI(title="ATHLIX")
@@ -28,3 +29,4 @@ app.include_router(profiles.router)
 app.include_router(auth.router)
 app.include_router(training.router)
 app.include_router(progress.router)
+app.include_router(recommendations.router)
