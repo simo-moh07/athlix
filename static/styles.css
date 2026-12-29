@@ -723,3 +723,41 @@ body.dashboard-page .create-program-section button {
     align-self: flex-start;
     margin-top: 10px;
 }
+/* Password show/hide toggle */
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    padding-right: 48px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-subtle, #94a3b8);
+    cursor: pointer;
+}
+
+.toggle-password:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--accent, #4ade80);
+}
+
+.toggle-password svg {
+    width: 20px;
+    height: 20px;
+}
