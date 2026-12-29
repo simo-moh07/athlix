@@ -533,9 +533,42 @@ if (workoutDateInput) {
 }
 
 
+async function loadWorkoutStatistics() {
+    try {
+        const response = await authFetch("/api/progress/statistics");
+
+        if (response.status === 401) {
+            logout();
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not load workout statistics.");
+        }
+
+        const stats = await response.json();
+
+        document.getElementById("stat-total-workouts").textContent =
+            stats.total_workouts;
+
+        document.getElementById("stat-total-hours").textContent =
+            stats.total_hours;
+
+        document.getElementById("stat-average-week").textContent =
+            stats.average_workouts_per_week;
+
+        document.getElementById("stat-weekly-workouts").textContent =
+            stats.workouts_this_week;
+
+    } catch (error) {
+        console.error("Statistics error:", error);
+    }
+}
+
+
+
 // Load and display workout history.
 async function loadWorkoutLogs() {
-    const summary = document.getElementById("progress-summary");
     const history = document.getElementById("workout-history-container");
 
     try {
@@ -552,7 +585,7 @@ async function loadWorkoutLogs() {
 
         const data = await response.json();
 
-        summary.textContent = `Total completed workouts: ${data.total_workouts}`;
+        await loadWorkoutStatistics();
         history.replaceChildren();
 
         if (data.logs.length === 0) {
@@ -637,7 +670,7 @@ async function loadWorkoutLogs() {
         });
 
     } catch (error) {
-        summary.textContent = "Unable to load workout progress.";
+        console.error("Unable to load workout progress:", error);
         console.error(error);
     }
 }

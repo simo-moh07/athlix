@@ -6,7 +6,8 @@ from app.database.progress_operations import (
     create_workout_log,
     get_workout_logs,
     update_workout_log,
-    delete_workout_log
+    delete_workout_log,
+    get_workout_statistics
 )
 
 router = APIRouter(
@@ -71,3 +72,9 @@ def remove_workout_log(
         )
 
     return {"message": "Workout deleted successfully."}
+
+@router.get("/statistics")
+def workout_statistics(
+    current_user: dict = Depends(get_current_user)
+):
+    return get_workout_statistics(current_user["id"])
