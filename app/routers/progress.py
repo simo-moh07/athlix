@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.dependencies import get_current_user
-from app.models.progress import WorkoutLogCreate
+from app.models.progress import WorkoutLogCreate, WorkoutLogUpdate
 from app.database.progress_operations import (
     create_workout_log,
-    get_workout_logs
+    get_workout_logs,
+    update_workout_log,
+    delete_workout_log
 )
 
 router = APIRouter(
@@ -36,3 +38,36 @@ def list_workout_logs(
         "total_workouts": len(logs),
         "logs": logs
     }
+
+
+@router.put("/{log_id}")
+def edit_workout_log(
+    log_id: int,
+    workout: WorkoutLogUpdate,
+    current_user: dict = Depends(get_current_user)
+):
+    updated = update_workout_log(current_user["id"], log_id, workout)
+
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout log not found."
+        )
+
+    return {"message": "Workout updated successfully."}
+
+
+@router.delete("/{log_id}")
+def remove_workout_log(
+    log_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    deleted = delete_workout_log(current_user["id"], log_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Workout log not found."
+        )
+
+    return {"message": "Workout deleted successfully."}

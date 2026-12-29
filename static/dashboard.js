@@ -553,7 +553,6 @@ async function loadWorkoutLogs() {
         const data = await response.json();
 
         summary.textContent = `Total completed workouts: ${data.total_workouts}`;
-
         history.replaceChildren();
 
         if (data.logs.length === 0) {
@@ -588,6 +587,52 @@ async function loadWorkoutLogs() {
                 card.appendChild(notes);
             }
 
+            const actions = document.createElement("div");
+            actions.className = "workout-actions";
+
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.textContent = "Edit";
+            editButton.className = "edit-profile-button";
+
+            editButton.addEventListener("click", () => {
+                showWorkoutEditForm(workout, card);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "delete-button";
+
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm("Are you sure you want to delete this workout?")) {
+                    return;
+                }
+
+                try {
+                    const deleteResponse = await authFetch(
+                        `/api/progress/${workout.id}`,
+                        { method: "DELETE" }
+                    );
+
+                    if (deleteResponse.status === 401) {
+                        logout();
+                        return;
+                    }
+
+                    if (!deleteResponse.ok) {
+                        throw new Error("Could not delete workout.");
+                    }
+
+                    await loadWorkoutLogs();
+
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
+            actions.append(editButton, deleteButton);
+            card.appendChild(actions);
             history.appendChild(card);
         });
 
@@ -597,6 +642,104 @@ async function loadWorkoutLogs() {
     }
 }
 
+
+function showWorkoutEditForm(workout, card) {
+    card.replaceChildren();
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Edit Workout";
+
+    const form = document.createElement("form");
+    form.className = "edit-form";
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.value = workout.workout_name;
+    nameInput.required = true;
+    nameInput.maxLength = 150;
+    nameInput.placeholder = "Workout name";
+
+    const dateInput = document.createElement("input");
+    dateInput.type = "date";
+    dateInput.value = String(workout.workout_date).split("T")[0];
+    dateInput.required = true;
+
+    const durationInput = document.createElement("input");
+    durationInput.type = "number";
+    durationInput.min = "1";
+    durationInput.max = "1440";
+    durationInput.value = workout.duration_minutes;
+    durationInput.required = true;
+
+    const notesInput = document.createElement("textarea");
+    notesInput.value = workout.notes || "";
+    notesInput.placeholder = "Workout notes (optional)";
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "submit";
+    saveButton.textContent = "Save Changes";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.textContent = "Cancel";
+    cancelButton.className = "cancel-button";
+
+    cancelButton.addEventListener("click", () => {
+        loadWorkoutLogs();
+    });
+
+    form.append(
+        nameInput,
+        dateInput,
+        durationInput,
+        notesInput,
+        saveButton,
+        cancelButton
+    );
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const updatedWorkout = {
+            workout_name: nameInput.value.trim(),
+            workout_date: dateInput.value,
+            duration_minutes: Number(durationInput.value),
+            notes: notesInput.value.trim() || null
+        };
+
+        try {
+            saveButton.disabled = true;
+
+            const response = await authFetch(
+                `/api/progress/${workout.id}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(updatedWorkout)
+                }
+            );
+
+            if (response.status === 401) {
+                logout();
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not update workout.");
+            }
+
+            await loadWorkoutLogs();
+
+        } catch (error) {
+            alert(error.message);
+            saveButton.disabled = false;
+        }
+    });
+
+    card.append(heading, form);
+}
 
 // Save a completed workout.
 const workoutForm = document.getElementById("workout-log-form");
